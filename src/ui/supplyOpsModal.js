@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Gemini Supply - Channel & Fulfillment Operations Workspace (100vw x 100dvh, z-index: 52)
  * Prepares first-time sellers for Printify, Printful, TikTok Shop, and Etsy:
  * 01. Launch Checklist  02. SKU & Print Matrix  03. Margin & Fee Engine  04. Channel Sync & Export
@@ -106,7 +106,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
       <div class="gs-ops__workspace">
         <header class="gs-ops__topbar">
           <div class="gs-ops__breadcrumb">
-            <span id="ops-topbar-title" class="gs-ops__crumb-root">Gemini Supply</span>
+            <span id="ops-topbar-title">KNOCKSSTUDiOS &middot; GEMINI SUPPLY</span>
             <span class="gs-ops__crumb-sep" aria-hidden="true">/</span>
             <span class="gs-ops__crumb-active" id="ops-crumb-active">Launch Checklist</span>
           </div>
@@ -117,7 +117,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
             </button>
             <button type="button" id="ops-close-btn" class="gs-ops__close gs-pressable" aria-label="Close Supply Ops">
               <span>CLOSE [ ESC ]</span>
-              <span aria-hidden="true">×</span>
+              <span aria-hidden="true">Ã—</span>
             </button>
           </div>
         </header>
@@ -140,6 +140,307 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
   const crumbActiveEl = overlayEl.querySelector('#ops-crumb-active');
   const summaryEl = overlayEl.querySelector('#ops-sidebar-summary');
   const contentEl = overlayEl.querySelector('#ops-content-mount');
+  const navContainer = overlayEl.querySelector('.gs-ops__nav');
+  if (navContainer && !navContainer.querySelector('[data-tab="templates"]')) {
+    const tplBtn = document.createElement('button');
+    tplBtn.type = 'button';
+    tplBtn.className = 'gs-ops__nav-btn';
+    tplBtn.dataset.tab = 'templates';
+    tplBtn.innerHTML = '<span class="gs-ops__nav-idx">06</span><span class="gs-ops__nav-label">Prompt Studio</span>';
+    navContainer.appendChild(tplBtn);
+    navBtns.push(tplBtn);
+
+    const TPL_KEY = 'knocks_render_templates_v1';
+    const ENGINE_URLS_KEY = 'knocks_render_engine_urls_v1';
+    const defaultTemplates = [
+      {
+        id: 'tpl-ks-blk-chrome',
+        title: 'KS Black & Chrome Stories Beyond Reality',
+        engine: 'KREA',
+        sku: 'KS-001',
+        prompt: 'Metallic scratched black and chrome KS monogram emblem centered over a dark background with repeating STORIES BEYOND REALITY diagonal pattern and four-pointed diamond star.'
+      },
+      {
+        id: 'tpl-nano-drop',
+        title: 'Printify Merch Preview Render',
+        engine: 'NANO',
+        sku: 'GS-DROP',
+        prompt: 'Studio product render for KNOCKSSTUDiOS merch featuring crisp KS monogram and STORIES BEYOND REALITY styling on dark matte finish.'
+      }
+    ];
+    const defaultUrls = {
+      KREA: 'https://www.krea.ai/',
+      NANO: 'https://aistudio.google.com/'
+    };
+
+    const loadTemplates = () => {
+      try {
+        const raw = localStorage.getItem(TPL_KEY);
+        if (!raw) {
+          localStorage.setItem(TPL_KEY, JSON.stringify(defaultTemplates));
+          return defaultTemplates.slice();
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : defaultTemplates.slice();
+      } catch {
+        return defaultTemplates.slice();
+      }
+    };
+    const saveTemplates = (list) => {
+      try { localStorage.setItem(TPL_KEY, JSON.stringify(list)); } catch {}
+    };
+    const loadUrls = () => {
+      try {
+        return { ...defaultUrls, ...JSON.parse(localStorage.getItem(ENGINE_URLS_KEY) || '{}') };
+      } catch {
+        return { ...defaultUrls };
+      }
+    };
+    const saveUrls = (urls) => {
+      try { localStorage.setItem(ENGINE_URLS_KEY, JSON.stringify(urls)); } catch {}
+    };
+
+    const renderPromptStudio = () => {
+      const templates = loadTemplates();
+      const urls = loadUrls();
+      if (crumbActiveEl) crumbActiveEl.textContent = 'Prompt Template Studio · KREA & NANO';
+
+      contentEl.innerHTML = `
+        <div style="padding:14px;background:#0B0B0D;border:1px solid #D9162E;border-radius:10px;margin-bottom:14px;color:#F4F4F6;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-size:11px;letter-spacing:0.1em;color:#D9162E;font-weight:700;">KNOCKSSTUD<span style="color:#FF1E56;">i</span>OS &middot; RENDER LAUNCH MENU</div>
+              <div style="font-size:15px;font-weight:800;">PROMPT TEMPLATES &amp; KREA / NANO GATEWAY</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="gs-open-krea" style="padding:8px 12px;border-radius:6px;border:1px solid #71717A;background:#18181B;color:#FFFFFF;font-weight:700;font-size:12px;cursor:pointer;">
+                Open KREA &rarr;
+              </button>
+              <button type="button" id="gs-open-nano" style="padding:8px 12px;border-radius:6px;border:1px solid #D9162E;background:#D9162E;color:#FFFFFF;font-weight:700;font-size:12px;cursor:pointer;">
+                Open NANO &rarr;
+              </button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px;">
+            <label style="font-size:11px;color:#A1A1AA;display:flex;flex-direction:column;gap:4px;">
+              KREA Target Link
+              <input id="gs-url-krea" type="text" value="${urls.KREA}" style="padding:6px 8px;border-radius:6px;border:1px solid #27272A;background:#141418;color:#F4F4F6;font-size:12px;" />
+            </label>
+            <label style="font-size:11px;color:#A1A1AA;display:flex;flex-direction:column;gap:4px;">
+              NANO Target Link
+              <input id="gs-url-nano" type="text" value="${urls.NANO}" style="padding:6px 8px;border-radius:6px;border:1px solid #27272A;background:#141418;color:#F4F4F6;font-size:12px;" />
+            </label>
+          </div>
+        </div>
+
+        <div style="padding:14px;background:#0B0B0D;border:1px solid #27272A;border-radius:10px;margin-bottom:16px;color:#F4F4F6;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Create New Prompt Template</div>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+            <input id="gs-tpl-title" type="text" placeholder="Template name (e.g., KS Hoodie Render)" style="padding:8px;border-radius:6px;border:1px solid #27272A;background:#141418;color:#F4F4F6;font-size:12px;" />
+            <select id="gs-tpl-engine" style="padding:8px;border-radius:6px;border:1px solid #27272A;background:#141418;color:#F4F4F6;font-size:12px;">
+              <option value="KREA">KREA</option>
+              <option value="NANO">NANO</option>
+            </select>
+            <input id="gs-tpl-sku" type="text" placeholder="SKU / Tag" style="padding:8px;border-radius:6px;border:1px solid #27272A;background:#141418;color:#F4F4F6;font-size:12px;" />
+          </div>
+          <textarea id="gs-tpl-body" rows="3" placeholder="Write your prompt template for STORIES BEYOND REALITY / KS supply renders..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #27272A;background:#141418;color:#F4F4F6;font-size:12px;margin-bottom:8px;"></textarea>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" id="gs-save-tpl" style="padding:8px 14px;border-radius:6px;border:none;background:#22C55E;color:#050505;font-weight:700;font-size:12px;cursor:pointer;">
+              Save Template
+            </button>
+            <span id="gs-tpl-status" style="font-size:12px;color:#A1A1AA;"></span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;">
+          ${templates.map((t) => `
+            <div style="background:#0B0B0D;border:1px solid #27272A;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:#F4F4F6;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                  <span style="font-family:monospace;font-size:11px;color:#A1A1AA;">${t.sku || 'CUSTOM'}</span>
+                  <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:#18181B;color:#FF1E56;border:1px solid #D9162E;">${t.engine}</span>
+                </div>
+                <div style="font-weight:700;font-size:14px;margin-bottom:6px;">${t.title}</div>
+                <div style="font-size:12px;color:#D4D4D8;background:#141418;padding:8px;border-radius:6px;white-space:pre-wrap;">${t.prompt}</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" data-copy-tpl="${t.id}" style="flex:1;padding:7px;border-radius:6px;border:1px solid #3F3F46;background:#18181B;color:#FFFFFF;font-weight:700;font-size:11px;cursor:pointer;">
+                  Copy &amp; Open ${t.engine}
+                </button>
+                <button type="button" data-del-tpl="${t.id}" style="padding:7px 10px;border-radius:6px;border:1px solid #D9162E;background:transparent;color:#FF1E56;font-weight:700;font-size:11px;cursor:pointer;">
+                  Delete
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const statusEl = contentEl.querySelector('#gs-tpl-status');
+      const syncUrls = () => {
+        const next = {
+          KREA: (contentEl.querySelector('#gs-url-krea')?.value || '').trim() || defaultUrls.KREA,
+          NANO: (contentEl.querySelector('#gs-url-nano')?.value || '').trim() || defaultUrls.NANO
+        };
+        saveUrls(next);
+        return next;
+      };
+
+      contentEl.querySelector('#gs-open-krea')?.addEventListener('click', () => {
+        const u = syncUrls();
+        window.open(u.KREA, '_blank', 'noopener,noreferrer');
+      });
+      contentEl.querySelector('#gs-open-nano')?.addEventListener('click', () => {
+        const u = syncUrls();
+        window.open(u.NANO, '_blank', 'noopener,noreferrer');
+      });
+
+      contentEl.querySelector('#gs-save-tpl')?.addEventListener('click', () => {
+        const title = (contentEl.querySelector('#gs-tpl-title')?.value || '').trim();
+        const engine = contentEl.querySelector('#gs-tpl-engine')?.value || 'KREA';
+        const sku = (contentEl.querySelector('#gs-tpl-sku')?.value || '').trim() || 'KS-CUSTOM';
+        const prompt = (contentEl.querySelector('#gs-tpl-body')?.value || '').trim();
+        if (!title || !prompt) {
+          if (statusEl) statusEl.textContent = 'Enter both a template name and prompt text.';
+          return;
+        }
+        const next = loadTemplates();
+        next.unshift({ id: 'tpl-' + Date.now(), title, engine, sku, prompt });
+        saveTemplates(next);
+        renderPromptStudio();
+      });
+
+      contentEl.querySelectorAll('[data-copy-tpl]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-copy-tpl');
+          const tpl = loadTemplates().find((item) => item.id === id);
+          if (!tpl) return;
+          try { await navigator.clipboard?.writeText?.(tpl.prompt); } catch {}
+          const u = syncUrls();
+          const target = tpl.engine === 'NANO' ? u.NANO : u.KREA;
+          if (statusEl) statusEl.textContent = 'Copied "' + tpl.title + '" and opened ' + tpl.engine + '.';
+          window.open(target, '_blank', 'noopener,noreferrer');
+        });
+      });
+
+      contentEl.querySelectorAll('[data-del-tpl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-tpl');
+          const filtered = loadTemplates().filter((item) => item.id !== id);
+          saveTemplates(filtered);
+          renderPromptStudio();
+        });
+      });
+    };
+
+    tplBtn.addEventListener('click', (e) => {
+      e.stopImmediatePropagation();
+      navBtns.forEach((b) => b.classList.remove('is-active'));
+      tplBtn.classList.add('is-active');
+      renderPromptStudio();
+    }, true);
+  }
+  if (navContainer && !navContainer.querySelector('[data-tab="gallery"]')) {
+    const galBtn = document.createElement('button');
+    galBtn.type = 'button';
+    galBtn.className = 'gs-ops__nav-btn';
+    galBtn.dataset.tab = 'gallery';
+    galBtn.innerHTML = '<span class="gs-ops__nav-idx">05</span><span class="gs-ops__nav-label">Merch Gallery</span>';
+    navContainer.appendChild(galBtn);
+    navBtns.push(galBtn);
+
+    const APPROVAL_KEY = 'knocks_merch_approvals_v1';
+    const loadApprovals = () => {
+      try { return JSON.parse(localStorage.getItem(APPROVAL_KEY) || '{}'); } catch { return {}; }
+    };
+    const saveApprovals = (map) => {
+      try { localStorage.setItem(APPROVAL_KEY, JSON.stringify(map)); } catch {}
+    };
+
+    const renderOwnerGallery = () => {
+      const idxData = window.KNOCKS_OWNER_INDEX?.getIndex?.() || { entries: [], hiringRoster: [] };
+      const approvals = loadApprovals();
+      const entries = idxData.entries || [];
+      const approvedCount = entries.filter((e) => approvals[e.skuNumber] === true).length;
+
+      if (crumbActiveEl) crumbActiveEl.textContent = 'Merch Approval Gallery';
+      contentEl.innerHTML = `
+        <div style="padding:14px;background:#0B0B0D;border:1px solid #D9162E;border-radius:10px;margin-bottom:16px;color:#F4F4F6;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:11px;letter-spacing:0.1em;color:#D9162E;font-weight:700;">OWNER CONSOLE &middot; GTAMAYO</div>
+              <div style="font-size:16px;font-weight:800;">KNOCKSSTUD<span style="color:#FF1E56;">i</span>OS MERCH &amp; STYLE GATE</div>
+            </div>
+            <div style="font-size:12px;background:#16161A;padding:6px 10px;border-radius:6px;border:1px solid #27272A;">
+              Approved: <strong style="color:#22C55E;">${approvedCount}</strong> / ${entries.length} &middot; Hiring Slots: <strong>${(idxData.hiringRoster || []).length} Open</strong>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#A1A1AA;margin-top:6px;">
+            Nothing ships or drops without your explicit <strong>APPROVE</strong> lock. Store previews stay watermarked; Printify masters export clean.
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+          ${entries.map((item) => {
+            const isApproved = approvals[item.skuNumber] === true;
+            const borderCol = isApproved ? '#22C55E' : '#D9162E';
+            const badgeBg = isApproved ? 'rgba(34,197,94,0.16)' : 'rgba(217,22,46,0.18)';
+            const badgeCol = isApproved ? '#4ADE80' : '#FF1E56';
+            const badgeText = isApproved ? 'APPROVED FOR DROP' : 'HOLD · NEEDS OWNER APPROVAL';
+            return `
+              <div style="background:#0B0B0D;border:1px solid ${borderCol};border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:#F4F4F6;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                    <span style="font-family:monospace;font-size:11px;color:#A1A1AA;">#${item.indexNo} &middot; ${item.skuNumber}</span>
+                    <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#18181B;color:#E4E4E7;border:1px solid #27272A;">${item.engine}</span>
+                  </div>
+                  <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${item.name}</div>
+                  <div style="font-size:11px;color:#A1A1AA;margin-bottom:6px;">Genre: <strong style="color:#E4E4E7;">${item.genre}</strong></div>
+                  <div style="font-size:11px;color:#D4D4D8;background:#141418;padding:6px 8px;border-radius:6px;margin-bottom:8px;">
+                    <strong>Commercial Hook:</strong> ${item.commercialHook}
+                  </div>
+                  <div style="font-size:10px;font-weight:700;letter-spacing:0.05em;padding:4px 8px;border-radius:4px;background:${badgeBg};color:${badgeCol};display:inline-block;">
+                    ${badgeText}
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:4px;">
+                  <button type="button" data-approve-sku="${item.skuNumber}" style="flex:1;padding:8px;border-radius:6px;border:none;font-weight:700;font-size:12px;cursor:pointer;background:${isApproved ? '#166534' : '#22C55E'};color:#050505;">
+                    APPROVE
+                  </button>
+                  <button type="button" data-hold-sku="${item.skuNumber}" style="flex:1;padding:8px;border-radius:6px;border:1px solid #D9162E;font-weight:700;font-size:12px;cursor:pointer;background:${!isApproved ? '#D9162E' : 'transparent'};color:#FFFFFF;">
+                    NOT APPROVED
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      contentEl.querySelectorAll('[data-approve-sku]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const map = loadApprovals();
+          map[btn.getAttribute('data-approve-sku')] = true;
+          saveApprovals(map);
+          renderOwnerGallery();
+        });
+      });
+      contentEl.querySelectorAll('[data-hold-sku]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const map = loadApprovals();
+          map[btn.getAttribute('data-hold-sku')] = false;
+          saveApprovals(map);
+          renderOwnerGallery();
+        });
+      });
+    };
+
+    galBtn.addEventListener('click', (e) => {
+      e.stopImmediatePropagation();
+      navBtns.forEach((b) => b.classList.remove('is-active'));
+      galBtn.classList.add('is-active');
+      renderOwnerGallery();
+    }, true);
+  }
 
   let lastFocusedEl = null;
   let skuSearchQuery = '';
@@ -202,12 +503,12 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
           <div class="gs-ops__check-row ${checked ? 'is-checked' : ''}" data-task-id="${escapeHtml(task.id)}">
             <label class="gs-ops__checkbox-wrap">
               <input type="checkbox" class="gs-ops__checkbox" data-toggle-task="${escapeHtml(task.id)}" ${checked ? 'checked' : ''} />
-              <span class="gs-ops__checkbox-box" aria-hidden="true">${checked ? '✓' : ''}</span>
+              <span class="gs-ops__checkbox-box" aria-hidden="true">${checked ? 'âœ“' : ''}</span>
             </label>
             <div class="gs-ops__check-body">
               <div class="gs-ops__check-meta">
                 <span>${escapeHtml(task.channel)}</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true">Â·</span>
                 <span class="${task.priority === 'Critical' ? 'is-critical-text' : ''}">${escapeHtml(task.priority)}</span>
               </div>
               <div class="gs-ops__check-title">${escapeHtml(task.title)}</div>
@@ -216,7 +517,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
             <div class="gs-ops__check-actions">
               ${
                 task.jumpTab
-                  ? `<button type="button" class="gs-ops__inline-btn" data-jump-tab="${escapeHtml(task.jumpTab)}">Configure →</button>`
+                  ? `<button type="button" class="gs-ops__inline-btn" data-jump-tab="${escapeHtml(task.jumpTab)}">Configure â†’</button>`
                   : ''
               }
               ${
@@ -339,9 +640,9 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
                   <div class="gs-ops__sku-name">${escapeHtml(product.title)}</div>
                   <div class="gs-ops__sku-meta">
                     <span>${escapeHtml(product.category)}</span>
-                    <span aria-hidden="true">·</span>
+                    <span aria-hidden="true">Â·</span>
                     <span>${escapeHtml(product.sizes.join(' / '))}</span>
-                    <span aria-hidden="true">·</span>
+                    <span aria-hidden="true">Â·</span>
                     <span>${escapeHtml(profile.productionMethod)}</span>
                   </div>
                 </div>
@@ -349,7 +650,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
 
               <div class="gs-ops__sku-head-right">
                 <span class="gs-ops__sla-tag ${slaRisk ? 'is-warn' : 'is-nominal'}">
-                  ${slaRisk ? `Watch TikTok SLA (${cfg.prodDaysMin}–${cfg.prodDaysMax}d)` : `Dispatch ${cfg.prodDaysMin}–${cfg.prodDaysMax}d`}
+                  ${slaRisk ? `Watch TikTok SLA (${cfg.prodDaysMin}â€“${cfg.prodDaysMax}d)` : `Dispatch ${cfg.prodDaysMin}â€“${cfg.prodDaysMax}d`}
                 </span>
                 <button type="button" class="gs-ops__inline-btn" data-inspect-product="${product.id}">
                   Inspect Angles
@@ -408,7 +709,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
             <div class="gs-ops__sku-spec-line">
               <span class="gs-ops__spec-k">PRINT FILE:</span>
               <span class="gs-ops__spec-v">${escapeHtml(profile.printFileSpec)}</span>
-              <span class="gs-ops__spec-sep" aria-hidden="true">·</span>
+              <span class="gs-ops__spec-sep" aria-hidden="true">Â·</span>
               <span class="gs-ops__spec-v">${escapeHtml(profile.slaAdvisory)}</span>
             </div>
 
@@ -548,7 +849,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
         <tr>
           <td class="gs-ops__td-product">
             <div class="gs-ops__td-title">${escapeHtml(product.title)}</div>
-            <div class="gs-ops__td-sub">${escapeHtml(cfg.skuPrefix)} · ${escapeHtml(cfg.primaryProvider)}</div>
+            <div class="gs-ops__td-sub">${escapeHtml(cfg.skuPrefix)} Â· ${escapeHtml(cfg.primaryProvider)}</div>
           </td>
           <td class="gs-ops__td-num">
             <input
@@ -577,7 +878,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
           <td class="gs-ops__td-num">${formatCurrency(totalFees, ms)}</td>
           <td class="gs-ops__td-num ${econ.netProfitGbp <= 0 ? 'is-loss' : ''}">${formatCurrency(econ.netProfitGbp, ms)}</td>
           <td class="gs-ops__td-num">${econ.netMarginPct.toFixed(1)}%</td>
-          <td class="gs-ops__td-num">${econ.breakEvenRoas > 0 ? `${econ.breakEvenRoas.toFixed(2)}x` : '—'}</td>
+          <td class="gs-ops__td-num">${econ.breakEvenRoas > 0 ? `${econ.breakEvenRoas.toFixed(2)}x` : 'â€”'}</td>
           <td class="gs-ops__td-status">
             <span class="gs-ops__status-label is-${econ.status.toLowerCase()}">${econ.status}</span>
           </td>
@@ -594,7 +895,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
           </div>
 
           <div class="gs-ops__seg-group" role="group" aria-label="Currency toggle">
-            <button type="button" class="gs-ops__seg-btn ${ms.currency === 'GBP' ? 'is-active' : ''}" data-currency="GBP">GBP £</button>
+            <button type="button" class="gs-ops__seg-btn ${ms.currency === 'GBP' ? 'is-active' : ''}" data-currency="GBP">GBP Â£</button>
             <button type="button" class="gs-ops__seg-btn ${ms.currency === 'USD' ? 'is-active' : ''}" data-currency="USD">USD $</button>
           </div>
         </div>
@@ -660,8 +961,8 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
             <thead>
               <tr>
                 <th>Product / SKU</th>
-                <th class="is-right">Retail (${isUsd ? '$' : '£'})</th>
-                <th class="is-right">POD + Ship (${isUsd ? '$' : '£'})</th>
+                <th class="is-right">Retail (${isUsd ? '$' : 'Â£'})</th>
+                <th class="is-right">POD + Ship (${isUsd ? '$' : 'Â£'})</th>
                 <th class="is-right">Fees</th>
                 <th class="is-right">Net Profit</th>
                 <th class="is-right">Margin</th>
@@ -743,12 +1044,12 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
         (issue) => `
           <div class="gs-ops__audit-row is-issue">
             <div class="gs-ops__audit-main">
-              <div class="gs-ops__audit-kicker">${escapeHtml(issue.severity)} · ${escapeHtml(issue.area)}</div>
+              <div class="gs-ops__audit-kicker">${escapeHtml(issue.severity)} Â· ${escapeHtml(issue.area)}</div>
               <div class="gs-ops__audit-msg">${escapeHtml(issue.message)}</div>
             </div>
             ${
               issue.jumpTab
-                ? `<button type="button" class="gs-ops__inline-btn" data-jump-tab="${escapeHtml(issue.jumpTab)}">Resolve →</button>`
+                ? `<button type="button" class="gs-ops__inline-btn" data-jump-tab="${escapeHtml(issue.jumpTab)}">Resolve â†’</button>`
                 : ''
             }
           </div>
@@ -761,7 +1062,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
         (pass) => `
           <div class="gs-ops__audit-row is-pass">
             <div class="gs-ops__audit-main">
-              <div class="gs-ops__audit-kicker">Verified · ${escapeHtml(pass.area)}</div>
+              <div class="gs-ops__audit-kicker">Verified Â· ${escapeHtml(pass.area)}</div>
               <div class="gs-ops__audit-msg">${escapeHtml(pass.message)}</div>
             </div>
           </div>
@@ -822,7 +1123,7 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
         ${exportNotice ? `<div class="gs-ops__notice" role="status">${escapeHtml(exportNotice)}</div>` : ''}
 
         <div class="gs-ops__subblock">
-          <h3 class="gs-ops__h3">Live Preflight Audit (${audit.issues.length} Action Items · ${audit.passes.length} Verified)</h3>
+          <h3 class="gs-ops__h3">Live Preflight Audit (${audit.issues.length} Action Items Â· ${audit.passes.length} Verified)</h3>
           <div class="gs-ops__audit-list">
             ${issuesHtml}
             ${passesHtml}
@@ -993,3 +1294,6 @@ export function initSupplyOps(mountEl, { onLockScroll } = {}) {
     },
   };
 }
+
+
+

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
@@ -42,7 +42,11 @@
       crossorigin
     />
     <link rel="preload" href="./assets/photos/web/02_a_banana_tee_candid.webp" as="image" />
-  </head>
+    <link rel="icon" type="image/jpeg" href="/knocks-supply-icon.jpg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#D9162E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+</head>
   <body>
     <!-- Minimalist Top Navigation: Zero chips on Home, bare Spark return-to-top once scrolled + Bag [ 00 ] -->
     <header class="gs-hud" id="gs-hud" aria-label="Shopping bag and navigation">
@@ -358,7 +362,7 @@
 
             <div class="act-spread__total-row">
               <span class="act-spread__total-label">SET TOTAL</span>
-              <span class="act-spread__total-value" id="spread-total-odometer">GBP £110.00</span>
+              <span class="act-spread__total-value" id="spread-total-odometer">GBP Â£110.00</span>
             </div>
 
             <button type="button" class="gs-btn-primary act-spread__cta" id="spread-add-set-btn">
@@ -410,10 +414,10 @@
           class="gs-footer__link"
           id="footer-official-store-link"
         >
-          Official Google Merch Store ↗
+          Official Google Merch Store â†—
         </a>
         <button type="button" class="gs-footer__top-btn" id="footer-top-btn">
-          Top ↑
+          Top â†‘
         </button>
       </div>
     </footer>
@@ -431,5 +435,14 @@
     <div class="gs-film-grain" id="gs-film-grain" aria-hidden="true"></div>
 
     <script type="module" src="/src/main.js"></script>
-  </body>
+    <script type="module" src="/src/brand/appAccessibilityAndMenus.ts"></script>
+  <script type="module" src="/src/brand/storeIndexGuide.ts"></script>
+</body>
 </html>
+
+
+
+
+
+
+
